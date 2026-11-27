@@ -30,6 +30,7 @@ import { locale, t } from "./i18n.ts";
 import { legendOf, toReactFlow } from "./model.ts";
 import { frameEvents, highlightInFrame, LaneNodeView, ScreenNodeView, type FrameClick } from "./nodes.tsx";
 import { Toolbar } from "./toolbar.tsx";
+import { useRoutes } from "./use-routes.ts";
 import { Play as PlayView } from "./play.tsx";
 import { ShareMenu } from "./share.tsx";
 
@@ -193,9 +194,11 @@ function CanvasInner({ project, feature }: { project: string; feature: string })
       }),
     );
   }, [mark, nodes.length, setNodes]);
+  const edgeIds = useMemo(() => graph?.edges.map((e) => e.id), [graph]);
+  const routes = useRoutes(state?.flow, nodes, edgeIds);
   const edges = useMemo(
-    () => graph?.edges.map((e) => (e.id === mark.edge ? { ...e, data: { ...e.data!, marked: true } } : e)),
-    [graph, mark.edge],
+    () => graph?.edges.map((e) => ({ ...e, data: { ...e.data!, marked: e.id === mark.edge, route: routes?.[e.id] } })),
+    [graph, mark.edge, routes],
   );
 
   const exportPng = useCallback(async (withComments: boolean) => {

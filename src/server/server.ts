@@ -125,6 +125,7 @@ const MIME: Record<string, string> = {
   ".png": "image/png",
   ".woff2": "font/woff2",
   ".json": "application/json",
+  ".wasm": "application/wasm",
 };
 
 async function listen(server: ReturnType<typeof createServer>, port: number): Promise<number> {

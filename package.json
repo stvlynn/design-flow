@@ -26,6 +26,7 @@
     "ajv": "^8.20.0",
     "elkjs": "^0.12.1",
     "html-to-image": "^1.11.13",
+    "libavoid-js": "0.5.0",
     "lucide-react": "^1.76.0",
     "motion": "^14.14.0",
     "open": "^11.0.4",

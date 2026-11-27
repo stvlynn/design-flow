@@ -108,6 +108,39 @@ describe("layoutFlow", () => {
   });
 });
 
+describe("layoutFlow compaction", () => {
+  const fan = `version: 1
+title: T
+lanes:
+  - { id: a, title: A }
+  - { id: c, title: C }
+screens:
+  - { id: H, title: H }
+  - { id: A1, title: A1, lane: a }
+  - { id: A2, title: A2, lane: a }
+  - { id: C1, title: C1, lane: c }
+  - { id: C2, title: C2, lane: c }
+  - { id: C3, title: C3, lane: c }
+edges:
+  - { from: H, to: A1 }
+  - { from: A1, to: A2 }
+  - { from: A2, to: C1 }
+  - { from: A2, to: C2 }
+  - { from: A2, to: C3 }
+`;
+
+  it("lays a lane's last column of three or more branches side by side, starting under what leads into them", async () => {
+    const l = await layoutFlow(flowOf(fan));
+    const cs = ["C1", "C2", "C3"].map((id) => l.screens[id]);
+    expect(new Set(cs.map((s) => s.y)).size).toBe(1);
+    expect(cs.map((s) => s.col)).toEqual([cs[0].col, cs[0].col + 1, cs[0].col + 2]);
+    expect(cs[0].col).toBe(l.screens.A2.col);
+    expect(overlaps(l)).toEqual([]);
+    const [a, c] = l.lanes;
+    expect(c.height).toBe(a.height);
+  });
+});
+
 describe("layoutFlow lane bounds", () => {
   it("keeps every lane screen right of the entry column", async () => {
     const f = flowOf(`version: 1

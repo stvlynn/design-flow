@@ -72,6 +72,18 @@ body {
   stroke-width: 4px !important;
   filter: drop-shadow(0 0 3px color-mix(in oklab, var(--yellow-500) 80%, transparent));
 }
+/* Outside comment mode, hovering a line or its label picks it out of the bundle: it goes solid and
+   comes to the front, the other lines fade. */
+main:not([data-commenting="true"]) .react-flow__edges:has(.df-edge[data-hover="true"]) .df-edge:not([data-hover="true"]) {
+  stroke-opacity: 0.15 !important;
+}
+main:not([data-commenting="true"]) .df-edge[data-hover="true"] {
+  stroke-opacity: 1 !important;
+  stroke-width: 3px !important;
+}
+main:not([data-commenting="true"]) .react-flow__edgelabel-renderer:has([data-hover="true"]) [data-anchor="edge"]:not([data-hover="true"]) {
+  opacity: 0.3;
+}
 /* What a comment being written points at. */
 .df-marked [data-frame],
 .df-marked[data-anchor="lane"],

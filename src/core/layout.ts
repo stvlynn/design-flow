@@ -27,6 +27,20 @@ const LANE_GAP = 56;
 const ORIGIN_X = 40;
 const ORIGIN_Y = 40;
 const EMPTY_LANE_H = 160;
+const SPREAD_MIN = 3;
+/** Room kept on both sides of a label sitting in a column gap: the router's clearance plus a few parallel lines. */
+const LABEL_GAP_PAD = 40;
+/** Edge label font size and horizontal padding, as drawn on the canvas. */
+export const LABEL_FONT = 13;
+export const LABEL_PAD_X = 6;
+export const LABEL_BOX_H = 20;
+
+/** Estimated on-canvas width of an edge label: wide (CJK) characters count a full em, others about 0.6 em. */
+export function labelWidth(text: string): number {
+  let em = 0;
+  for (const ch of text) em += /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(ch) ? 1 : 0.6;
+  return Math.ceil(em * LABEL_FONT) + 2 * LABEL_PAD_X;
+}
 const slotH = (h: number) => LABEL_H + h + NOTE_H;
 
 export interface ScreenBox {
@@ -134,6 +148,23 @@ export async function layoutFlow(flow: Flow, overrides: Overrides = {}): Promise
       order.set(s.id, 0);
     });
 
+  // A lane whose last column stacks SPREAD_MIN or more branches lays them side by side instead:
+  // nothing in the lane follows them, so the extra columns cost width but save the lane's height.
+  for (const lane of flow.lanes.filter((l) => !tiled.has(l.id))) {
+    const members = flow.screens.filter((s) => s.lane === lane.id && col.has(s.id));
+    const last = Math.max(-1, ...members.map((s) => col.get(s.id)!));
+    const stack = members.filter((s) => col.get(s.id) === last).sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+    if (stack.length < SPREAD_MIN) continue;
+    // Starting under the screen that leads into them, so no line has to run backwards to reach one,
+    // but never left of the lane's other screens or of column 1.
+    const floor = Math.max(flow.screens.some((t) => !t.lane) ? 1 : 0, ...members.filter((s) => col.get(s.id)! < last).map((s) => col.get(s.id)! + 1));
+    const start = Math.max(floor, last - 1);
+    stack.forEach((s, i) => {
+      col.set(s.id, start + i);
+      order.set(s.id, 0);
+    });
+  }
+
   const size = new Map(flow.screens.map((sc) => [sc.id, frameSize(flow, sc)]));
   const entries = flow.screens.filter((sc) => !sc.lane);
   // Column x positions: each column is as wide as its widest frame.
@@ -143,11 +174,21 @@ export async function layoutFlow(flow: Flow, overrides: Overrides = {}): Promise
     const c = sc.lane ? (col.get(sc.id) ?? 0) : 0;
     colW[c] = Math.max(colW[c], size.get(sc.id)!.width);
   }
+  // A gap is as wide as the widest label on a line that crosses only that gap, so the label fits beside its line.
+  const gap: number[] = Array.from({ length: maxCol + 1 }, () => COL_GAP);
+  for (const e of flow.edges) {
+    const a = col.get(e.from) ?? 0;
+    const b = col.get(e.to) ?? 0;
+    if (e.label && Math.abs(a - b) <= 1) {
+      const g = a === b ? Math.max(0, a - 1) : Math.min(a, b);
+      gap[g] = Math.max(gap[g], labelWidth(e.label) + 2 * LABEL_GAP_PAD);
+    }
+  }
   const colX: number[] = [];
   let cx = ORIGIN_X;
   for (let c = 0; c <= maxCol; c++) {
     colX[c] = cx;
-    cx += colW[c] + COL_GAP;
+    cx += colW[c] + gap[c];
   }
   const stackHeight = (ids: string[]) => ids.reduce((h, id) => h + slotH(size.get(id)!.height), 0) + Math.max(0, ids.length - 1) * STACK_GAP;
 

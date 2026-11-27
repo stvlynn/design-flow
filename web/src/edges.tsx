@@ -1,10 +1,12 @@
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type EdgeProps } from "@xyflow/react";
 import { useState } from "react";
 import type { FlowEdge } from "./model.ts";
+import { pathOf } from "./routes.ts";
+import { LABEL_BOX_H, LABEL_FONT, LABEL_PAD_X } from "../../src/core/layout.ts";
 
 export function FlowEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<FlowEdge>) {
   const backwards = targetX < sourceX;
-  const [path, labelX, labelY] = getSmoothStepPath({
+  const [stepPath, stepX, stepY] = getSmoothStepPath({
     sourceX,
     sourceY,
     targetX,
@@ -14,6 +16,11 @@ export function FlowEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePos
     borderRadius: 6,
     offset: backwards ? 28 : 20,
   });
+  // Routed around the frames once the router has run; the plain step path until then.
+  const route = data?.route;
+  const path = route ? pathOf(route.points) : stepPath;
+  const labelX = route?.label?.x ?? stepX;
+  const labelY = route?.label?.y ?? stepY;
   const tone = data?.tone ?? "neutral";
   const color = `var(--edge-${tone})`;
   const marker = `arrow-${id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
@@ -59,13 +66,17 @@ export function FlowEdgeView({ id, sourceX, sourceY, targetX, targetY, sourcePos
             data-from={data.edge.from}
             data-to={data.edge.to}
             data-index={data.index}
+            data-hover={hover}
             onMouseEnter={on}
             onMouseLeave={off}
-            className="nodrag nopan pointer-events-auto absolute rounded-md px-1.5 py-px text-[13px] font-medium whitespace-nowrap"
+            className="nodrag nopan pointer-events-auto absolute flex items-center rounded-md font-medium whitespace-nowrap"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               color,
               background: "var(--canvas)",
+              fontSize: LABEL_FONT,
+              height: LABEL_BOX_H,
+              padding: `0 ${LABEL_PAD_X}px`,
             }}
           >
             {data.label}

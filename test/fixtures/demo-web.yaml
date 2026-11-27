@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=../../../../../tmp/design-flow/skills/design-flow/schema/flow.v1.json
+# Feature B · demo-web：最终生成出来的 demo 级网页界面模拟。
+version: 1
+title: ADP Chat Client · demo 网页
+subtitle: 生成物长什么样 · 桌面 1280×800 / 移动 390×844
+viewport: { width: 1280, height: 800 }
+style: |
+  <style>
+    :root{--brand:#5b4bff;--brand2:#7c5cff;--ink:#1a2340;--muted:#7180a0;--line:#e7eaf6;--bg:#f5f6fd;--panel:#fff;--side:#fafbff;--ok:#1f9d63;--bad:#e0435c;--warn:#e8930c}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+    [data-screen]{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    [data-to]{cursor:pointer}
+    .app{display:grid;grid-template-columns:248px 1fr;flex:1;min-height:0}
+    .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+    .brand{height:58px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
+    .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#5b4bff,#9b6bff);display:grid;place-items:center;color:#fff;font-weight:800}
+    .brand b{font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+    .newbtn{margin:12px;padding:10px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;text-align:center}
+    .sec{font-size:11px;color:var(--muted);padding:8px 16px;letter-spacing:.5px}
+    .applist{padding:0 10px;display:flex;flex-direction:column;gap:3px}
+    .applist .it{padding:8px 10px;border-radius:9px;display:flex;gap:8px;align-items:center;font-size:13px}
+    .applist .it.on{background:#ece9ff;color:#3b32c9;font-weight:600}
+    .hist{flex:1;overflow:auto;padding:0 10px;display:flex;flex-direction:column;gap:2px}
+    .hist .it{padding:7px 10px;border-radius:8px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .userbar{height:52px;border-top:1px solid var(--line);display:flex;align-items:center;gap:9px;padding:0 14px;font-size:12.5px}
+    .main{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+    .head{height:58px;flex:none;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 20px}
+    .head h1{font-size:15px;margin:0;font-weight:600}.head .sp{flex:1}
+    .head .tag{font-size:11px;color:var(--brand);background:#ece9ff;border-radius:99px;padding:2px 9px}
+    .ico{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+    .stream{flex:1;overflow:auto;padding:22px 26px;display:flex;flex-direction:column;gap:18px}
+    .row{display:flex;gap:10px;max-width:78%}.row .av{width:28px;height:28px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+    .row.user{margin-left:auto;flex-direction:row-reverse}.row.user .av{background:#2b3a5e}
+    .row.ai .av{background:linear-gradient(135deg,#5b4bff,#9b6bff)}
+    .bub{border-radius:14px;padding:10px 14px;line-height:1.6;font-size:13.5px}
+    .row.user .bub{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+    .row.ai .bub{background:#f4f6ff;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .widget{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px;background:#fff}
+    .widget .wt{background:#f8f9ff;padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+    .widget .wb{padding:12px;display:flex;gap:12px;align-items:center}
+    .bars{display:flex;gap:6px;align-items:flex-end;height:54px;flex:1}
+    .bars i{flex:1;background:linear-gradient(180deg,#7c5cff,#5b4bff);border-radius:3px 3px 0 0}
+    .ref{font-size:11.5px;color:var(--muted);margin-top:8px}
+    .quick{display:flex;gap:8px;flex-wrap:wrap;padding:0 26px 8px}
+    .quick span{border:1px solid var(--line);background:#fafbff;border-radius:99px;padding:5px 12px;font-size:12px;color:#4335c9}
+    .sender{flex:none;border-top:1px solid var(--line);padding:12px 26px 16px}
+    .inputbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;background:#fff}
+    .inputbox .ph{flex:1;color:var(--muted);font-size:13px}
+    .send{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff}
+    .warnline{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+    .mobile{width:390px;height:844px;margin:auto;border:10px solid #1b2340;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+    .mhead{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+    .mstream{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+    .panel{width:420px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+    .panel h2{margin:0;font-size:16px}.panel label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+    .panel .fld{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px}
+    .sw{display:flex;gap:8px}.sw i{width:26px;height:26px;border-radius:8px;display:block;border:2px solid transparent}
+    .sw i.on{border-color:#1b2340}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:9px 14px;font:600 13px/1 inherit;background:var(--brand);color:#fff;text-decoration:none}
+    .btn.ghost{background:#eceefe;color:#4335c9}.btn.sm{padding:6px 10px;font-size:12px}
+    .df-foot{flex:none;height:30px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#eef0fb;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .df-foot .sp{flex:1}
+    .empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted)}
+    .empty .big{font-size:46px}.spinner{width:18px;height:18px;border:2px solid #d9d3ff;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
+    @keyframes sp{to{transform:rotate(360deg)}}
+    .errbox{background:#fff2f4;border:1px solid #ffc9d2;color:#a01f38;border-radius:10px;padding:10px;font-size:12.5px}
+  </style>
+lanes:
+  - id: main
+    title: 桌面主界面
+    tone: success
+    note: 完整 app：应用列表 / 会话历史 / 流式消息 / Widget / 快捷按钮 / 设置
+  - id: templates
+    title: 模板切换
+    tone: info
+    note: SDK 提供 React 与 Vue 两套等价模板
+  - id: states
+    title: 状态（空 / 加载 / 错误 / Widget）
+    tone: neutral
+    note: 约束模板必须实现的 UI 状态
+  - id: mobile
+    title: 移动端与定制化
+    tone: info
+    note: 390×844 响应式、定制化面板、iframe 宿主
+screens:
+  - id: D00
+    title: 桌面 · 聊天主界面
+    lane: main
+    note: 蓝紫主题；左侧应用列表与会话历史；中间流式回复 + Widget 卡片；底部输入框与快捷按钮
+  - id: D01
+    title: React 模板态
+    lane: templates
+    note: ADPChatComponent.init/mount 挂载到 React 容器
+  - id: D02
+    title: Vue 模板态
+    lane: templates
+    note: <ADPChat> SFC 或 init 挂载到 Vue 容器
+  - id: D03
+    title: 空态
+    lane: states
+    note: 新会话，欢迎语 + 快捷按钮
+  - id: D04
+    title: 加载 / 流式输出
+    lane: states
+    note: SSE 逐字输出，思考中状态
+  - id: D05
+    title: 错误态与重试
+    lane: states
+    note: 网络错误 / 上游超时，给出重试
+  - id: D06
+    title: Widget 卡片展开
+    lane: states
+    note: 交互式图表 / 表单 / 选项卡片
+  - id: D07
+    title: 移动端 390×844
+    lane: mobile
+    note: 响应式单列，侧栏收起
+  - id: D08
+    title: 定制化面板
+    lane: mobile
+    note: 主题 / 标题 / 快捷按钮 / 模型选择，改生成物不重新 deploy
+  - id: D09
+    title: 定制后应用态
+    lane: mobile
+    note: 紫色品牌色与自定义标题生效
+  - id: D10
+    title: iframe 嵌入宿主
+    lane: mobile
+    note: 嵌进现有官网；需 HTTPS + SameSite=None
+edges:
+  - { from: D00, to: D01, label: 切换 React 模板 }
+  - { from: D00, to: D02, label: 切换 Vue 模板 }
+  - { from: D00, to: D03, label: 新建会话（空态） }
+  - { from: D00, to: D04, label: 发送消息 → 流式 }
+  - { from: D00, to: D05, label: 请求失败, kind: error }
+  - { from: D00, to: D06, label: 展开 Widget 卡片 }
+  - { from: D00, to: D07, label: 移动端视图 }
+  - { from: D00, to: D08, label: 打开定制化面板 }
+  - { from: D00, to: D10, label: 嵌入宿主页面 }
+  - { from: D01, to: D00, label: 回到主界面, kind: back }
+  - { from: D02, to: D00, label: 回到主界面, kind: back }
+  - { from: D03, to: D04, label: 输入并发送 }
+  - { from: D04, to: D00, label: 回复完成, kind: back }
+  - { from: D04, to: D05, label: 上游超时, kind: error }
+  - { from: D05, to: D04, label: 重试, kind: back }
+  - { from: D06, to: D00, label: 收起卡片, kind: back }
+  - { from: D07, to: D00, label: 回到桌面, kind: back }
+  - { from: D08, to: D09, label: 应用定制 }
+  - { from: D08, to: D00, label: 取消, kind: back }
+  - { from: D09, to: D00, label: 查看网页, kind: back }
+  - { from: D10, to: D00, label: 回到独立页, kind: back }
+notes:
+  - 所有界面为生成物模拟：真实组件来自 client/packages/adp-chat-component，纯前端 UI，靠 apiConfig 打后端 /chat/message SSE。
+  - 密钥只留在后端 .env；前端绝不出现 SecretKey / AppKey。
+  - 定制化阶梯：配置（.env / suggestions.json）→ ChatConfig → 组件源码 → fork；改配置重启即可，改源码需 make pack。
+  - 移动端与 iframe 场景需考虑 HTTPS、SameSite=None、麦克风权限 allow="microphone"。

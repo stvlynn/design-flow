@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=../../../../../tmp/design-flow/skills/design-flow/schema/flow.v1.json
+# Feature A · agent-journey：coding agent 对话式旅程（造 → 接 → 改）。
+# 屏幕真实画出 --format json 终端输出与 agent 的 next-action 提示。
+version: 1
+title: ADP CLI · coding agent 里的闭环旅程
+subtitle: Claude Code / Cursor 对话 + 终端 · 1440×900 桌面画布
+viewport: { width: 1440, height: 900 }
+style: |
+  <style>
+    :root{--ink:#12203b;--muted:#5b6b8c;--line:#e4e9f5;--brand:#5b4bff;--brand2:#7c5cff;--bg:#f7f8ff;--panel:#fff;--ok:#1f9d63;--bad:#e0435c;--warn:#e8930c;--code:#0f1830;--codeink:#c9d6f5;--codeok:#7ee2a8;--codecomment:#6f80a8}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+    [data-screen]{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+    [data-to]{cursor:pointer}
+    .df-top{height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:linear-gradient(90deg,#5b4bff,#7c5cff);color:#fff;font-size:12px;letter-spacing:.3px}
+    .df-top b{font-weight:700}.df-top .sp{flex:1}.df-top .pill{background:rgba(255,255,255,.18);border-radius:99px;padding:2px 10px}
+    .df-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:0}
+    .chatpane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:#fff}
+    .chathead{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line)}
+    .avatar{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#5b4bff,#9b6bff);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+    .chathead .name{font-weight:600}.chathead .sub{color:var(--muted);font-size:12px}
+    .msgs{flex:1;overflow:auto;padding:20px 18px;display:flex;flex-direction:column;gap:16px}
+    .msg{display:flex;gap:10px;max-width:92%}.msg .av{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+    .msg.user .av{background:#2b3a5e}.msg.user{margin-left:auto;flex-direction:row-reverse}
+    .bubble{border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+    .msg.user .bubble{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+    .msg.agent .av{background:linear-gradient(135deg,#5b4bff,#9b6bff)}
+    .msg.agent .bubble{background:#f2f4ff;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .msg.agent .bubble code{background:#e6e9fb;padding:1px 5px;border-radius:5px;font:12px ui-monospace,Menlo,monospace;color:#3b32c9}
+    .next{margin-top:8px;border:1px dashed #b9b0ff;background:#faf9ff;border-radius:10px;padding:8px 10px;font-size:12.5px}
+    .next .nt{color:var(--brand);font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+    .next .cmd{font:12px/1.5 ui-monospace,Menlo,monospace;background:#0f1830;color:#c9d6f5;padding:5px 8px;border-radius:6px;margin-top:5px;word-break:break-all}
+    .next .q{color:var(--muted);margin-top:5px}
+    .chip{display:inline-block;background:#ece9ff;color:#4b3fd0;border-radius:6px;padding:1px 7px;font:12px ui-monospace,Menlo,monospace;margin:2px 3px 0 0}
+    .term{display:flex;flex-direction:column;min-height:0;background:var(--code);color:var(--codeink)}
+    .termhead{height:38px;flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;background:#0a1122;border-bottom:1px solid #1e2a4a;font-size:12px;color:#8fa1cc}
+    .dot{width:10px;height:10px;border-radius:50%}.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+    .termhead .sp{flex:1}.termhead .tab{background:#16203a;border-radius:6px 6px 0 0;padding:4px 12px;color:#c9d6f5}
+    .termbody{flex:1;overflow:auto;padding:14px 16px;font:12.5px/1.65 ui-monospace,"SF Mono",Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+    .termbody .p{color:#7ee2a8}.termbody .c{color:#6f80a8}.termbody .k{color:#8fb6ff}.termbody .s{color:#f4b8e0}.termbody .n{color:#ffd479}.termbody .b{color:#c9d6f5}.termbody .ok{color:#7ee2a8;font-weight:700}.termbody .bad{color:#ff8fa3;font-weight:700}.termbody .warn{color:#ffd479}
+    .termbody .exit{display:inline-block;margin-top:8px;background:#16203a;color:#8fa1cc;border-radius:5px;padding:1px 8px}
+    .cmdline{color:#e8eeff}.cmdline .p{color:#7ee2a8}
+    .df-foot{flex:none;height:30px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#eef0fb;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .df-foot .sp{flex:1}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:9px 14px;font:600 13px/1 inherit;background:var(--brand);color:#fff;text-decoration:none}
+    .btn.ghost{background:#eceefe;color:#4335c9}.btn.sm{padding:6px 10px;font-size:12px}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    .errbox{background:#fff2f4;border:1px solid #ffc9d2;color:#a01f38;border-radius:10px;padding:8px 10px;font-size:12.5px}
+    .okbox{background:#eafaef;border:1px solid #b6ebc9;color:#137a45;border-radius:10px;padding:8px 10px;font-size:12.5px}
+    .warnbox{background:#fff6e6;border:1px solid #ffdca3;color:#956016;border-radius:10px;padding:8px 10px;font-size:12.5px}
+    .kbd{font:11px ui-monospace,Menlo,monospace;background:#eef0fb;border:1px solid #d7dcf3;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#3b32c9}
+  </style>
+lanes:
+  - id: happy
+    title: 正常路径 · 造 → 接 → 改
+    tone: success
+    note: 每一步都输出 --format json envelope 与 agent 的 next-action；写操作先 --dry-run 再 --yes
+  - id: errors
+    title: 配置与错误 · 可从任意步骤进入
+    tone: danger
+    enter: any
+    note: 每个错误都必须给出可执行的修复命令，而不是一句报错
+  - id: custom
+    title: 定制路径 · 接完之后按需求改
+    tone: info
+    note: 改的是生成物（.env / APP_CONFIGS / 组件），不要为了改样式重新 deploy
+screens:
+  - id: W00
+    title: 用户说需求
+    note: 入口。coding agent 识别到「创建 ADP 智能体并做成网页」意图
+  - id: A01
+    lane: happy
+    title: adp auth status
+    note: 会话第一次写入/查询前必跑；退出码 4 表示本机无凭据 → X01
+  - id: A02
+    lane: happy
+    title: app create + service agent
+    note: 建应用/子 Agent、同步草稿、发布；result 需带 appId/appMode/releaseId
+  - id: A03
+    lane: happy
+    title: chat-client init / pull
+    note: 新增快捷命令：拉 SDK demo 模板并按 app-id 接好配置
+  - id: A04
+    lane: happy
+    title: 写入 .env / APP_CONFIGS
+    note: 密钥默认打码、只进 .env.local（gitignore）；APP_CONFIGS 写入 endpoint/site/appConfigKey
+  - id: A05
+    lane: happy
+    title: 本地起 demo
+    note: startCommand + url/port；端口占用 → X04、无 Docker → X05
+  - id: A06
+    lane: happy
+    title: 浏览器打开网页
+    badges: [home]
+    note: 闭环终点，接 demo-web 的 D00
+  - id: X01
+    lane: errors
+    title: 未登录 / 凭据缺失
+    note: exit 4 · 回复里必须分别列出 cloud / independent 两站点密钥创建 URL
+  - id: X02
+    lane: errors
+    title: 站点选错 cloud↔independent
+    note: 两站点 endpoint/主机不同；先 auth status 看 site，再 switch，不盲目重登
+  - id: X03
+    lane: errors
+    title: AppKey 缺失 / 权限不足
+    note: 未发布则无 key；或 450002 无权限；轮换先 create 再 disable
+  - id: X04
+    lane: errors
+    title: 端口被占用
+    note: retryable:true；用 --port 换端口，读 chat-client info 的 portFree
+  - id: X05
+    lane: errors
+    title: Docker 未安装
+    note: demo 不应强依赖 Docker，提供 --no-docker 纯 Node/Vite 起服务
+  - id: X06
+    lane: errors
+    title: 密钥泄露风险提示
+    note: AppKey/SecretKey 出现在源码、日志、git diff → 立即轮换并加 gitignore
+  - id: C01
+    lane: custom
+    title: 改主题色 / 标题
+    note: 编辑 APP_CONFIGS 的 theme/title，热更新，无需重建应用
+  - id: C02
+    lane: custom
+    title: 加快捷按钮 suggestions
+    note: 编辑 greeting / suggestions 数组，对应 demo-web 底部快捷按钮
+  - id: C03
+    lane: custom
+    title: 切换 React / Vue 模板
+    note: 同一 app-id 换 --template，配置不丢
+  - id: C04
+    lane: custom
+    title: iframe 嵌入
+    note: 用 iframeSnippet 把 demo 嵌进宿主页面
+edges:
+  - { from: W00, to: A01, label: 开始 · 先确认鉴权 }
+  - { from: A01, to: A02, label: auth status ok → 建应用 }
+  - { from: A01, to: X01, label: exit 4 无凭据, kind: error }
+  - { from: A01, to: X02, label: site 不匹配, kind: error }
+  - { from: A02, to: A03, label: 发布并取得 AppKey → 拉 SDK }
+  - { from: A02, to: X03, label: 未发布 / 权限不足, kind: error }
+  - { from: A03, to: A04, label: init 生成 .env 与 APP_CONFIGS }
+  - { from: A03, to: X06, label: 检测到密钥可能外泄, kind: error }
+  - { from: A04, to: A05, label: 配置就绪 → 起服务 }
+  - { from: A05, to: A06, label: 服务 ready → 打开浏览器 }
+  - { from: A05, to: X04, label: PortInUse, kind: error }
+  - { from: A05, to: X05, label: DockerMissing, kind: error }
+  - { from: X01, to: A01, label: 登录后重新检查, kind: back }
+  - { from: X02, to: A01, label: 切站点后重新检查, kind: back }
+  - { from: X03, to: A02, label: 发布/补权后重试, kind: back }
+  - { from: X04, to: A05, label: 换端口后重试, kind: back }
+  - { from: X05, to: A05, label: --no-docker 后重试, kind: back }
+  - { from: X06, to: A04, label: 轮换并加 gitignore 后续写, kind: back }
+  - { from: A06, to: C01, label: 我想改主题色和标题 }
+  - { from: A06, to: C02, label: 加几个快捷按钮 }
+  - { from: A06, to: C03, label: 换成 Vue 模板 }
+  - { from: A06, to: C04, label: 嵌到现有官网里 }
+  - { from: C01, to: A06, label: 热更新后回到网页, kind: back }
+  - { from: C02, to: A06, label: 热更新后回到网页, kind: back }
+  - { from: C03, to: A06, label: 换模板后回到网页, kind: back }
+  - { from: C04, to: A06, label: 嵌入完成, kind: back }
+notes:
+  - 所有命令显式 --format json；成功 envelope {ok:true,result,next_actions}，失败 envelope 在 stderr 最后一行。
+  - 密钥（SecretKey / AppKey / Token / A2A 地址）默认打码，--reveal 只在用户明确要接入时使用，禁止回显完整值或写入仓库。
+  - next_actions 只是建议：agent 不得自行追加 --yes、删除、发布或换资源；needs_input 时须把用户回答作为 --<flag> 补上。
+  - 定制化改的是生成物（.env.local / APP_CONFIGS / 组件），不要为了改样式重新 deploy；config 刷新用 adp chat-client pull。
+  - 错误屏都配可执行修复命令；retryable 才有限退避；request_id 必须带回以便 adp support 反馈。
+  - A06 的网页界面见另一个 feature「demo-web」。

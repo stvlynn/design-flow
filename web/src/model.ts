@@ -1,4 +1,5 @@
 import type { Edge as RFEdge, Node as RFNode } from "@xyflow/react";
+import type { Route } from "./routes.ts";
 import type { Badge, Edge, Flow, Lane, Screen, Tone } from "../../src/core/flow.ts";
 import { FRAME_H, FRAME_W, LABEL_H, NOTE_H, type Layout } from "../../src/core/layout.ts";
 
@@ -18,6 +19,8 @@ export interface LaneData extends Record<string, unknown> {
   height: number;
 }
 export interface EdgeData extends Record<string, unknown> {
+  /** Orthogonal route and label centre from the router; absent until it has run. */
+  route?: Route;
   label?: string;
   tone: Tone;
   dashed: boolean;
