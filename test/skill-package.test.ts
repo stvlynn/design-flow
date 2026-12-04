@@ -32,6 +32,7 @@ describe("packaged skill", () => {
       expect((await fetch(new URL(js, url))).ok).toBe(true);
       const c = await run(process.execPath, [bin, "check", "signup"], { cwd: project, env });
       expect(c.stdout).toContain("signup: clean");
+      expect(readFileSync(join(home, "server.log"), "utf8").match(/listening on/g)).toHaveLength(1);
     } finally {
       await run(process.execPath, [bin, "stop"], { cwd: project, env }).catch(() => {});
     }
